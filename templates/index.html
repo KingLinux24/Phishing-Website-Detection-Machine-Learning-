@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard · Phishing Website Detector</title>
+  <meta name="description" content="Machine-learning phishing website detector">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2306b6d4' d='M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="grid"></span></div>
+
+  <header class="nav">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 24 24" width="26" height="26"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path fill="url(#g)" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6z"/></svg>
+      PhishGuard
+    </a>
+    <nav><a href="#how">How it works</a><a href="#features">Signals</a></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="pill">ML-powered · 60+ URL, domain &amp; page signals</span>
+      <h1>Is that link <span class="grad">safe to open?</span></h1>
+      <p class="sub">Paste any website address. Our machine-learning model inspects its URL structure, domain traits and page content to spot phishing attempts in seconds.</p>
+
+      <form id="form" class="search" autocomplete="off">
+        <div class="field">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>
+          <input id="url" type="text" inputmode="url" placeholder="https://example.com/login" required spellcheck="false" aria-label="Website URL">
+          <button id="go" type="submit"><span class="lbl">Analyze</span><span class="spin" hidden></span></button>
+        </div>
+        <label class="toggle">
+          <input id="fetch" type="checkbox" checked>
+          <span class="sw"></span>
+          <span>Also analyze page content <small>(downloads the page's HTML, never runs its scripts)</small></span>
+        </label>
+      </form>
+
+      <div class="examples">
+        <span>Try an example:</span>
+        <button type="button" data-url="https://www.wikipedia.org/">wikipedia.org</button>
+        <button type="button" data-url="http://paypal.secure-login.account-verify.xyz/signin.php">brand-in-subdomain</button>
+        <button type="button" data-url="http://192.168.4.17/chase/verify/index.php?id=88213">ip-address</button>
+        <button type="button" data-url="http://bit.ly/3xK9pQa">shortened-link</button>
+      </div>
+    </section>
+
+    <section id="error" class="alert" hidden role="alert"></section>
+
+    <section id="result" class="result" hidden aria-live="polite">
+      <div class="card gauge-card">
+        <div class="gauge">
+          <svg viewBox="0 0 140 140">
+            <circle class="track" cx="70" cy="70" r="58"/>
+            <circle id="arc" class="arc" cx="70" cy="70" r="58" transform="rotate(-90 70 70)"/>
+          </svg>
+          <div class="gauge-text"><b id="pct">0%</b><small>phishing risk</small></div>
+        </div>
+        <div class="verdict">
+          <span id="badge" class="badge">—</span>
+          <h2 id="headline"></h2>
+          <p id="host" class="host"></p>
+          <p id="note" class="note" hidden></p>
+          <div class="meta"><span id="metaModel"></span><span id="metaMode"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Why this verdict</h3>
+        <ul id="signals" class="signals"></ul>
+      </div>
+    </section>
+
+    <section id="how" class="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <article class="card"><i>1</i><h4>Extract</h4><p>The URL is broken down into lexical, domain and (optionally) HTML/JavaScript features.</p></article>
+        <article class="card"><i>2</i><h4>Classify</h4><p>A trained Random&nbsp;Forest / Gradient&nbsp;Boosting model scores how closely it resembles known phishing sites.</p></article>
+        <article class="card"><i>3</i><h4>Explain</h4><p>Every verdict comes with the red flags that drove it, so you can double-check yourself.</p></article>
+      </div>
+    </section>
+
+    <section id="features" class="how">
+      <h2>What it looks at</h2>
+      <div class="chips">
+        <span>URL length &amp; entropy</span><span>IP-address hosts</span><span>Suspicious TLDs</span><span>Brand impersonation</span>
+        <span>Subdomain depth</span><span>URL shorteners</span><span>Punycode look-alikes</span><span>Sensitive keywords</span>
+        <span>Password forms</span><span>External form actions</span><span>Hidden iframes</span><span>Obfuscated JavaScript</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>PhishGuard is a student machine-learning project. Results are probabilistic, not a guarantee, so never enter credentials on a site you doubt.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
+
